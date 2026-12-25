@@ -15,7 +15,6 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"
           onload="renderMathInElement(document.getElementById('tab-technical'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="listen.css">
 </head>
 <body>
 
@@ -284,7 +283,8 @@
       <div class="section-tag">Listening Test</div>
       <h2 class="section-title">Can You Hear a Gravitational Wave?</h2>
       <p class="section-sub">Gravitational waves would show up in pulsar data as a faint, steady rhythm buried in noise. Here the noise is simulated the way professional pulsar-timing codes do it, and the signal is added at ten strengths. Find out how faint a signal your ears can still pick out.</p>
-      <div id="listenRoot"><!-- filled by listen.js --></div>
+      <p class="listen-start"><a class="cta-btn" href="listening/">Start the listening test</a></p>
+      <p class="listen-note">About 10 minutes. Headphones recommended.</p>
     </div>
   </section>
 
@@ -365,7 +365,6 @@
 
   <script src="app.js"></script>
   <script src="game.js"></script>
-  <script src="listen.js"></script>
   <script src="tour.js"></script>
 </body>
 </html>

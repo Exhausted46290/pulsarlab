@@ -1,0 +1,63 @@
+/* Listening study: small additions to the standard jsPsych stylesheet. */
+
+.text {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: left;
+  line-height: 1.55;
+}
+.text h1 { font-size: 1.55em; margin-bottom: 0.2em; }
+.text h2 { font-size: 1.25em; }
+.text h3 { font-size: 1em; margin: 1.4em 0 0.4em; }
+.text ul { padding-left: 1.2em; }
+.text li { margin-bottom: 0.45em; }
+.text select { font: inherit; font-size: 0.9em; margin-top: 0.25em; }
+.byline { color: #555; margin-top: 0; }
+.note { font-size: 0.85em; color: #555; }
+
+.hdr { font-size: 0.85em; color: #555; margin: 0 0 0.3em; }
+.prompt { max-width: 680px; margin: 0 auto 1.2em; }
+.prompt.long { text-align: left; line-height: 1.55; }
+
+/* four clip panels, with the four answer buttons in the same columns underneath */
+.clips,
+.question-trial #jspsych-html-button-response-btngroup.jspsych-btn-group-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 140px) !important;
+  grid-template-rows: auto !important;
+  gap: 14px;
+  justify-content: center;
+}
+.question-trial #jspsych-html-button-response-btngroup.jspsych-btn-group-grid { margin-top: 14px; }
+.question-trial #jspsych-html-button-response-btngroup .jspsych-btn { margin: 0; width: 100%; }
+
+.clip {
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  padding: 12px 8px;
+}
+.clip-letter { font-size: 1.5em; font-weight: 600; margin-bottom: 8px; }
+.clip .jspsych-btn { margin: 0; min-width: 100px; }
+.clip-tag { display: block; min-height: 1.2em; margin-top: 8px; font-size: 0.78em; color: #333; }
+.clip.target { border: 2px solid #2e7d32; padding: 11px 7px; }
+.clip.wrong { border: 2px solid #b71c1c; padding: 11px 7px; }
+
+.jspsych-btn.playing { background: #333; border-color: #333; color: #fff; }
+.play-all { margin-top: 1.2em; }
+
+.fb { font-weight: 600; }
+.fb.ok { color: #2e7d32; }
+.fb.no { color: #b71c1c; }
+
+.score { font-size: 2.2em; font-weight: 600; text-align: center; margin: 0.2em 0; }
+table.res { border-collapse: collapse; margin: 1em auto; font-size: 0.9em; }
+table.res th, table.res td { padding: 4px 16px; border-bottom: 1px solid #ddd; text-align: center; }
+details { margin: 1em 0; }
+summary { cursor: pointer; }
+
+@media (max-width: 680px) {
+  .clips,
+  .question-trial #jspsych-html-button-response-btngroup.jspsych-btn-group-grid {
+    grid-template-columns: repeat(2, 140px) !important;
+  }
+}
