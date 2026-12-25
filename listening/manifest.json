@@ -1,0 +1,301 @@
+{
+ "generated": "2026-12-22",
+ "script": "src/listening_test/make_stimuli.py",
+ "config": {
+  "seed": 20261220,
+  "pulsar": "J1909-3744",
+  "t_basis_yr": 16.0,
+  "red_n_freqs": 30,
+  "red_gamma": 4.333333333333333,
+  "red_log10_A": -14.6,
+  "grid_n": 4097,
+  "k_min": 1,
+  "k_max": 60,
+  "k_signal": 5,
+  "signal_phase_rad": 0.0,
+  "rho_db": [
+   -30,
+   -25,
+   -20,
+   -15,
+   -10,
+   -5,
+   0,
+   5,
+   10,
+   15
+  ],
+  "n_realizations": 3,
+  "accept_db": 1.5,
+  "n_monte_carlo": 2000,
+  "audio_f0_hz": 50.0,
+  "audio_sr": 22050,
+  "clip_s": 3.0,
+  "fade_s": 0.05,
+  "clip_rms_dbfs": -20.0,
+  "design": "oddity",
+  "bonus_pulsars": [
+   "J1909-3744",
+   "J1713+0747",
+   "J0613-0200"
+  ],
+  "bonus_level": "L09"
+ },
+ "chance_level": 0.25,
+ "data": {
+  "pulsar": "J1909-3744",
+  "n_toas": 830,
+  "span_yr": 15.492,
+  "mjd_range": [
+   53292.01653200518,
+   58950.607962132315
+  ],
+  "median_uncertainty_ns": 86.2
+ },
+ "signal": {
+  "freq_nHz": 10.227,
+  "period_yr": 3.098,
+  "audio_hz": 250.0,
+  "mean_noise_power_us2": 0.0028989110342988816,
+  "red_fraction": 0.585
+ },
+ "measurement": {
+  "method": "quadratic removal, linear interpolation, end-matching, FFT",
+  "components": [
+   1,
+   60
+  ],
+  "p_unit_signal": 0.8453648098121883
+ },
+ "audio": {
+  "max_peak": 0.242
+ },
+ "noise_clips": {
+  "N1": "clips/N1.wav",
+  "N2": "clips/N2.wav",
+  "N3": "clips/N3.wav"
+ },
+ "realizations": [
+  {
+   "id": "N1",
+   "draws": 3,
+   "local_power_vs_mean_db": 1.42
+  },
+  {
+   "id": "N2",
+   "draws": 6,
+   "local_power_vs_mean_db": 0.33
+  },
+  {
+   "id": "N3",
+   "draws": 3,
+   "local_power_vs_mean_db": 0.05
+  }
+ ],
+ "levels": [
+  {
+   "id": "L01",
+   "rho_db": -30.0,
+   "amplitude_ns": 1.852,
+   "strain_equiv": 1.19e-16,
+   "files": {
+    "N1": "clips/L01_N1.wav",
+    "N2": "clips/L01_N2.wav",
+    "N3": "clips/L01_N3.wav"
+   },
+   "realized_rho_db": {
+    "N1": -31.42,
+    "N2": -30.33,
+    "N3": -30.05
+   }
+  },
+  {
+   "id": "L02",
+   "rho_db": -25.0,
+   "amplitude_ns": 3.293,
+   "strain_equiv": 2.12e-16,
+   "files": {
+    "N1": "clips/L02_N1.wav",
+    "N2": "clips/L02_N2.wav",
+    "N3": "clips/L02_N3.wav"
+   },
+   "realized_rho_db": {
+    "N1": -26.42,
+    "N2": -25.33,
+    "N3": -25.05
+   }
+  },
+  {
+   "id": "L03",
+   "rho_db": -20.0,
+   "amplitude_ns": 5.856,
+   "strain_equiv": 3.76e-16,
+   "files": {
+    "N1": "clips/L03_N1.wav",
+    "N2": "clips/L03_N2.wav",
+    "N3": "clips/L03_N3.wav"
+   },
+   "realized_rho_db": {
+    "N1": -21.42,
+    "N2": -20.33,
+    "N3": -20.05
+   }
+  },
+  {
+   "id": "L04",
+   "rho_db": -15.0,
+   "amplitude_ns": 10.413,
+   "strain_equiv": 6.69e-16,
+   "files": {
+    "N1": "clips/L04_N1.wav",
+    "N2": "clips/L04_N2.wav",
+    "N3": "clips/L04_N3.wav"
+   },
+   "realized_rho_db": {
+    "N1": -16.42,
+    "N2": -15.33,
+    "N3": -15.05
+   }
+  },
+  {
+   "id": "L05",
+   "rho_db": -10.0,
+   "amplitude_ns": 18.518,
+   "strain_equiv": 1.19e-15,
+   "files": {
+    "N1": "clips/L05_N1.wav",
+    "N2": "clips/L05_N2.wav",
+    "N3": "clips/L05_N3.wav"
+   },
+   "realized_rho_db": {
+    "N1": -11.42,
+    "N2": -10.33,
+    "N3": -10.05
+   }
+  },
+  {
+   "id": "L06",
+   "rho_db": -5.0,
+   "amplitude_ns": 32.93,
+   "strain_equiv": 2.12e-15,
+   "files": {
+    "N1": "clips/L06_N1.wav",
+    "N2": "clips/L06_N2.wav",
+    "N3": "clips/L06_N3.wav"
+   },
+   "realized_rho_db": {
+    "N1": -6.42,
+    "N2": -5.33,
+    "N3": -5.05
+   }
+  },
+  {
+   "id": "L07",
+   "rho_db": 0.0,
+   "amplitude_ns": 58.559,
+   "strain_equiv": 3.76e-15,
+   "files": {
+    "N1": "clips/L07_N1.wav",
+    "N2": "clips/L07_N2.wav",
+    "N3": "clips/L07_N3.wav"
+   },
+   "realized_rho_db": {
+    "N1": -1.42,
+    "N2": -0.33,
+    "N3": -0.05
+   }
+  },
+  {
+   "id": "L08",
+   "rho_db": 5.0,
+   "amplitude_ns": 104.135,
+   "strain_equiv": 6.69e-15,
+   "files": {
+    "N1": "clips/L08_N1.wav",
+    "N2": "clips/L08_N2.wav",
+    "N3": "clips/L08_N3.wav"
+   },
+   "realized_rho_db": {
+    "N1": 3.58,
+    "N2": 4.67,
+    "N3": 4.95
+   }
+  },
+  {
+   "id": "L09",
+   "rho_db": 10.0,
+   "amplitude_ns": 185.181,
+   "strain_equiv": 1.19e-14,
+   "files": {
+    "N1": "clips/L09_N1.wav",
+    "N2": "clips/L09_N2.wav",
+    "N3": "clips/L09_N3.wav"
+   },
+   "realized_rho_db": {
+    "N1": 8.58,
+    "N2": 9.67,
+    "N3": 9.95
+   }
+  },
+  {
+   "id": "L10",
+   "rho_db": 15.0,
+   "amplitude_ns": 329.303,
+   "strain_equiv": 2.12e-14,
+   "files": {
+    "N1": "clips/L10_N1.wav",
+    "N2": "clips/L10_N2.wav",
+    "N3": "clips/L10_N3.wav"
+   },
+   "realized_rho_db": {
+    "N1": 13.58,
+    "N2": 14.67,
+    "N3": 14.95
+   }
+  }
+ ],
+ "bonus": {
+  "level": "L09",
+  "amplitude_ns": 185.181,
+  "data_column": "avg_residual (un-whitened post-fit residuals, \u00b5s)",
+  "noise_level_method": "log-log line fit of component power over k = 2\u202612, k_signal excluded",
+  "pulsars": [
+   {
+    "name": "J1909-3744",
+    "n_toas": 830,
+    "span_yr": 15.492,
+    "clip": "clips/SKY_J1909m3744.wav",
+    "signal_clip": "clips/SKY_J1909m3744_S.wav",
+    "signal_freq_nHz": 10.227,
+    "freq_scale_factor": 24450000000.0,
+    "realtime_clip_ms": 20.0,
+    "local_rho_db": 10.9,
+    "rms_us": 0.358
+   },
+   {
+    "name": "J1713+0747",
+    "n_toas": 1478,
+    "span_yr": 15.544,
+    "clip": "clips/SKY_J1713p0747.wav",
+    "signal_clip": "clips/SKY_J1713p0747_S.wav",
+    "signal_freq_nHz": 10.193,
+    "freq_scale_factor": 24530000000.0,
+    "realtime_clip_ms": 20.0,
+    "local_rho_db": 15.7,
+    "rms_us": 0.361
+   },
+   {
+    "name": "J0613-0200",
+    "n_toas": 422,
+    "span_yr": 15.042,
+    "clip": "clips/SKY_J0613m0200.wav",
+    "signal_clip": "clips/SKY_J0613m0200_S.wav",
+    "signal_freq_nHz": 10.533,
+    "freq_scale_factor": 23730000000.0,
+    "realtime_clip_ms": 20.0,
+    "local_rho_db": 5.8,
+    "rms_us": 0.924
+   }
+  ]
+ }
+}
