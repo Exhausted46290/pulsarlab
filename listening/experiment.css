@@ -58,6 +58,10 @@ summary { cursor: pointer; }
 @media (max-width: 680px) {
   .clips,
   .question-trial #jspsych-html-button-response-btngroup.jspsych-btn-group-grid {
-    grid-template-columns: repeat(2, 140px) !important;
+    grid-template-columns: repeat(2, minmax(0, 140px)) !important;
   }
+  .jspsych-btn { min-height: 44px; }   /* comfortable tap size on phones */
 }
+
+/* keep text off the screen edges on phones */
+.jspsych-display-element .jspsych-content-wrapper { box-sizing: border-box; padding: 0 16px; }

@@ -102,8 +102,16 @@
   /* ── audio: Web Audio buffers, one clip playing at a time ── */
   const audio = (() => {
     const buffers = {};
-    let current = null, ready = Promise.resolve(), seq = 0;
-    const ctx = () => jsPsych.pluginAPI.audioContext();
+    let current = null, ready = Promise.resolve(), seq = 0, unlocked = false;
+    const ctx = () => jsPsych.pluginAPI.audioContext();   // jsPsych resumes a suspended context here
+    function unlock() {              // phones only allow sound to start inside a tap, so call this first thing
+      if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) { /* older iOS */ } }  // iPhone: play even in silent mode
+      const c = ctx();
+      if (c && !unlocked) {           // a one-sample silent sound inside the tap wakes the audio system on iOS
+        const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, c.sampleRate);
+        s.connect(c.destination); s.start(); unlocked = true;
+      }
+    }
     async function decode(u) {
       if (buffers[u] || !ctx()) return;
       const r = await fetch(u);
@@ -118,6 +126,7 @@
       c.resolve(false);
     }
     async function play(u, btn) {
+      unlock();                                    // must run before any await, while the tap still counts
       stop();
       const token = ++seq;
       await ready;
@@ -145,6 +154,7 @@
         };
       });
     }
+    document.addEventListener('click', unlock, { once: true, capture: true });   // the first tap anywhere
     return { load: list => { ready = Promise.all(list.map(decode)).catch(() => {}); }, play, stop };
   })();
 
@@ -259,9 +269,10 @@
   const setupHtml = `
     <div class="text">
       <h2>Before we start</h2>
-      <p>Please wear headphones. The low tones are pretty difficult to hear on laptop speakers, so
+      <p>Please wear headphones. The low tones are pretty difficult to hear on laptop or phone speakers, so
       headphones will give you the best sound (and me the best data).</p>
       <p><button type="button" class="jspsych-btn" id="levelCheck">Play</button> level check: set a comfortable volume</p>
+      <p class="note">Can't hear anything? Turn your volume up, and on an iPhone, check that silent mode is off.</p>
       <p><label><input type="checkbox" name="headphones" value="yes"> I'm wearing headphones</label></p>
       <h3>Two optional questions</h3>
       <p><label>Astronomy background<br><select name="astronomy">
