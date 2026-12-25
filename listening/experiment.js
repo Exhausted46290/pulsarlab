@@ -1,19 +1,16 @@
 /* PTA listening study, built with jsPsych 8.5.0 (https://www.jspsych.org).
    Odd-one-out task: four clips per question, three identical noise clips and the same noise
-   with a faint sine wave added. Stimuli and parameters come from manifest.json, written by
-   src/listening_test/make_stimuli.py.
+   with a faint sine wave added. Stimuli and parameters: manifest.json (src/listening_test/make_stimuli.py).
 
-   This replaces the earlier hand-built version (docs/listen.js). The design, randomisation
-   and the results sent to the Google Sheet are unchanged, so collect_results.gs and
-   analyze_results.py work as before. New in the results: response times (rt_ms) and the
-   interface name. */
+   Replaces the hand-built docs/listen.js with the same design, randomisation and results, plus rt_ms
+   and the interface name. Since 25 Dec 2026 the answers stay locked until all four clips are heard. */
 
 (async function () {
   'use strict';
 
   // Google Apps Script web app (src/listening_test/collect_results.gs). Empty = nothing is sent.
   const RESULTS_URL = 'https://script.google.com/macros/s/AKfycbxmDqgocdiMcUca91p5WIBWI8Uh5TmxfeMt-ONhGoVlvW478-pQFH9ye82V2hvVrcT79g/exec';
-  const INTERFACE = 'jsPsych 8.5.0';
+  const INTERFACE = 'jsPsych 8.5.0 + answer lock';   // the tag marks sessions taken with the lock
   const LETTERS = ['A', 'B', 'C', 'D'];
   const GUESS = 0.25, LAPSE = 0.02, SLOPE = 0.4;   // psychometric fit; must match collect_results.gs
   const KEY = { queue: 'ltQueue', pid: 'ltParticipant', done: 'ltCompleted' };
@@ -181,20 +178,33 @@
   }
   const PLAY_ALL = '<p class="play-all"><button type="button" class="jspsych-btn" id="playAll">Play all four in order</button></p>';
 
-  function wire(T, count) {        // count = record plays (questions only, not the feedback screens)
+  // count = a question screen: record plays, and lock the answers until every clip has been heard to the
+  // end once (own Play button or Play all; a clip cut short by another tap doesn't count). Not on feedback.
+  function wire(T, count) {
     const root = jsPsych.getDisplayElement();
-    const btns = [...root.querySelectorAll('.play')];
-    btns.forEach(b => {
-      b.onclick = () => { const k = +b.dataset.k; if (count) T.plays[k]++; audio.play(T.clips[k].src, b); };
-    });
+    const btns = [...root.querySelectorAll('.play')], heard = [false, false, false, false];
+    const answers = count ? [...root.querySelectorAll('#jspsych-html-button-response-btngroup button')] : [];
+    function update() {
+      const n = heard.filter(Boolean).length, note = root.querySelector('#lockNote');
+      answers.forEach(a => { a.disabled = n < 4; });
+      if (note) note.textContent = n < 4 ? `Play each clip all the way through to unlock your answer (${n} of 4 heard).`
+        : 'All four heard. Listen again as much as you like, then choose your answer.';
+    }
+    async function listen(k) {
+      if (count) T.plays[k]++;
+      const done = await audio.play(T.clips[k].src, btns[k]);
+      if (done && count && !heard[k]) { heard[k] = true; btns[k].nextElementSibling.textContent = 'Heard ✓'; update(); }
+      return done;
+    }
+    btns.forEach(b => { b.onclick = () => listen(+b.dataset.k); });
     const all = root.querySelector('#playAll');
     if (all) all.onclick = async () => {
       for (let k = 0; k < 4; k++) {
-        if (count) T.plays[k]++;
-        if (!await audio.play(T.clips[k].src, btns[k])) return;
+        if (!await listen(k)) return;
         await sleep(350);
       }
     };
+    if (count) update();
   }
 
   function question(T, header, prompt, after, long) {
@@ -205,7 +215,7 @@
       choices: LETTERS,
       button_html: choice => `<button class="jspsych-btn">Choose ${choice}</button>`,
       button_layout: 'grid', grid_columns: 4,
-      prompt: PLAY_ALL,
+      prompt: '<p class="note" id="lockNote" aria-live="polite"></p>' + PLAY_ALL,
       on_load: () => wire(T, true),
       on_finish: data => {
         audio.stop();
