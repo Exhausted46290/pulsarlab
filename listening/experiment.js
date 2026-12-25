@@ -67,8 +67,15 @@
       choice: null, correct: null, rt: null, plays: [0, 0, 0, 0]
     }, extra);
   }
+  function deviceType() {          // sends only this category, never the browser's full description
+    const ua = navigator.userAgent || '';
+    if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ||
+        (/Android/i.test(ua) && !/Mobile/i.test(ua))) return 'tablet';   // iPads report themselves as Macs
+    if (/iPhone|iPod|Android|Mobile|IEMobile|Opera Mini/i.test(ua)) return 'phone';
+    return 'computer';
+  }
   const S = {
-    session_id: uid(), started: new Date().toISOString(),
+    session_id: uid(), started: new Date().toISOString(), device: deviceType(),
     share: false, headphones: false, astro: null, music: null,
     trials: shuffle(M.levels.map((_, i) => i)).map(li => {
       const L = M.levels[li];
@@ -242,6 +249,7 @@
         <li>How long each one took</li>
         <li>Your answers to two optional background questions</li>
         <li>Whether or not you wore headphones</li>
+        <li>Whether you're on a phone, tablet or computer</li>
         <li>A random ID saved in your browser (used only to spot repeat attempts from the same browser)</li>
       </ul>
       <p>No name, email, or IP address is recorded. Taking part is voluntary, and nothing is sent until
@@ -368,7 +376,7 @@
       test: 'pta-listening', interface: INTERFACE,
       session_id: S.session_id, participant_id: participant(), attempt: S.attempt,
       manifest_generated: M.generated, design: M.config.design, seed: M.config.seed,
-      started: S.started, finished: S.finished, headphones: S.headphones,
+      started: S.started, finished: S.finished, headphones: S.headphones, device: S.device,
       score: tr.filter(t => t.correct).length, threshold_rho_db: +threshold(tr).toFixed(2),
       astronomy: S.astro, music: S.music,
       trials: tr.map((t, n) => ({
