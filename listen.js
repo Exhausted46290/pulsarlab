@@ -14,7 +14,7 @@
   const GUESS = 0.25, LAPSE = 0.02, SLOPE = 0.4;   // psychometric fit (per dB)
   // Results collection: paste the Google Apps Script web-app URL here (setup steps are at the
   // top of src/listening_test/collect_results.gs). Empty = fully offline, nothing is ever sent.
-  const RESULTS_URL = '';
+  const RESULTS_URL = 'https://script.google.com/macros/s/AKfycbxmDqgocdiMcUca91p5WIBWI8Uh5TmxfeMt-ONhGoVlvW478-pQFH9ye82V2hvVrcT79g/exec';
   const KEY = { queue: 'ltQueue', pid: 'ltParticipant', done: 'ltCompleted' };
 
   let M = null;                 // manifest
