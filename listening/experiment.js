@@ -406,21 +406,19 @@
     const r = await fetch(RESULTS_URL, { method: 'POST', body: JSON.stringify(p) });
     return r.json();
   }
-  async function flush() {
-    const keep = [];
+  async function flush() {         // anything the server didn't store stays queued; returns why, per session
+    const keep = [], why = {};
     for (const p of store.get(KEY.queue, [])) {
-      try {
-        const j = await post(p);
-        if (!j.ok && j.error === 'rate limited') keep.push(p);
-      } catch (e) { keep.push(p); }
+      try { const j = await post(p); if (j && j.ok) continue; why[p.session_id] = (j && j.error) || 'no reply'; }
+      catch (e) { why[p.session_id] = 'offline'; }
+      keep.push(p);
     }
     store.set(KEY.queue, keep.slice(-20));
-    return keep;
+    return why;
   }
-  async function submit(p) {
+  async function submit(p) {       // '' once the server has stored it, else the reason it is still waiting
     store.set(KEY.queue, store.get(KEY.queue, []).filter(q => q.session_id !== p.session_id).concat([p]));
-    const left = await flush();
-    return !left.some(q => q.session_id === p.session_id);
+    return (await flush())[p.session_id] || '';
   }
   async function compare(status) { // everyone's first attempts so far
     try {
@@ -477,10 +475,11 @@
         if (S.sent) return;
         S.sent = true;
         status.textContent = 'Sending your anonymous answers…';
-        const ok = await submit(payload());
-        status.textContent = ok ? 'Sent! Thank you, your answers are now part of the study.'
-          : "Couldn't reach the server. Your answers are saved in this browser and will be sent the next time you open this page.";
-        if (ok) compare(status);
+        const err = await submit(payload());
+        status.textContent = !err ? 'Sent! Thank you, your answers are now part of the study.'
+          : err === 'offline' ? "Couldn't reach the server. Your answers are saved in this browser and will be sent the next time you open this page."
+          : `The server didn't accept your answers (${err}). They're saved in this browser and will be tried again the next time you open this page.`;
+        if (!err) compare(status);
       };
       if (RESULTS_URL && S.share) send();
       const shareNow = document.getElementById('shareNow');
