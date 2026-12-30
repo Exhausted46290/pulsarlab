@@ -3,7 +3,8 @@
    with a faint sine wave added. Stimuli and parameters: manifest.json (src/listening_test/make_stimuli.py).
 
    Replaces the hand-built docs/listen.js with the same design, randomisation and results, plus rt_ms
-   and the interface name. Since 25 Dec 2026 the answers stay locked until all four clips are heard. */
+   and the interface name. Since 25 Dec 2026 the answers stay locked until all four clips are heard;
+   since 30 Dec each answer is also sent the moment it's given, so a test left halfway still counts. */
 
 (async function () {
   'use strict';
@@ -26,11 +27,8 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const sci = x => { const e = Math.floor(Math.log10(x)); return `${(x / 10 ** e).toFixed(1)} × 10<sup>${e}</sup>`; };
   const fmtNs = ns => ns >= 1000 ? (ns / 1000).toFixed(2) + ' μs' : ns.toFixed(ns < 10 ? 1 : 0) + ' ns';
-  const uid = () => {
-    if (crypto.randomUUID) return crypto.randomUUID();
-    const b = new Uint8Array(16); crypto.getRandomValues(b);
-    return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
-  };
+  const uid = () => crypto.randomUUID ? crypto.randomUUID()
+    : Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
   const store = {      // localStorage, skipped where the browser blocks it
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
@@ -222,6 +220,7 @@
         T.choice = data.response; T.correct = T.choice === T.target; T.rt = data.rt;
         Object.assign(data, { task: T.level ? 'question' : 'bonus', level: T.level || null,
           target: LETTERS[T.target], choice: LETTERS[T.choice], correct: T.correct, plays: T.plays.slice() });
+        saveAnswer(T);
         if (after) after();
       }
     };
@@ -262,9 +261,9 @@
         <li>Whether you're on a phone, tablet or computer</li>
         <li>A random ID saved in your browser (used only to spot repeat attempts from the same browser)</li>
       </ul>
-      <p>No name, email, or IP address is recorded. Taking part is voluntary, and nothing is sent until
-      you reach the end. You can also just try the test without sending anything, though personally, I
-      wouldn't recommend it.</p>
+      <p>No name, email, or IP address is recorded. Taking part is voluntary. Each answer is sent as soon
+      as you give it, so if you stop partway through, the answers you've already given are kept. You can
+      also just try the test without sending anything, though personally, I wouldn't recommend it.</p>
     </div>`;
 
   const howText = `
@@ -380,6 +379,9 @@
     store.set(KEY.done, S.attempt);
   }
 
+  const trialOut = (t, n) => Object.assign(t.level ? { n: n + 1, level: t.level, rho_db: t.rho_db,   // one answer, as sent
+    amplitude_ns: t.amplitude_ns, realization: t.realization } : { pulsar: t.pulsar }, { clips: t.clips.map(c => c.id),
+    target: LETTERS[t.target], choice: LETTERS[t.choice], correct: t.correct, plays: t.plays, rt_ms: t.rt });
   function payload() {             // same format as before; the collector re-grades it from the clip lists
     const tr = S.trials, b = S.bonus;
     return {
@@ -389,22 +391,21 @@
       started: S.started, finished: S.finished, headphones: S.headphones, device: S.device,
       score: tr.filter(t => t.correct).length, threshold_rho_db: +threshold(tr).toFixed(2),
       astronomy: S.astro, music: S.music,
-      trials: tr.map((t, n) => ({
-        n: n + 1, level: t.level, rho_db: t.rho_db, amplitude_ns: t.amplitude_ns,
-        realization: t.realization, clips: t.clips.map(c => c.id),
-        target: LETTERS[t.target], choice: LETTERS[t.choice], correct: t.correct, plays: t.plays, rt_ms: t.rt
-      })),
-      bonus: b && b.choice !== null ? {
-        pulsar: b.pulsar, clips: b.clips.map(c => c.id), target: LETTERS[b.target],
-        choice: LETTERS[b.choice], correct: b.correct, plays: b.plays, rt_ms: b.rt
-      } : null
+      trials: tr.map(trialOut),
+      bonus: b && b.choice !== null ? trialOut(b) : null
     };
   }
 
   /* sending: queued in the browser first, so a dropped connection loses nothing */
   async function post(p) {         // plain-text body: no CORS preflight, which Apps Script can't answer
-    const r = await fetch(RESULTS_URL, { method: 'POST', body: JSON.stringify(p) });
-    return r.json();
+    const r = await fetch(RESULTS_URL, { method: 'POST', keepalive: true, body: JSON.stringify(p) });
+    return r.json();             // keepalive: the send survives the tab being closed straight after
+  }
+  function saveAnswer(T) {         // each answer goes to the Progress tab as it's given; the full test is sent at the end
+    if (!RESULTS_URL || !S.share) return;
+    post({ test: 'pta-listening', kind: 'progress', interface: INTERFACE, session_id: S.session_id,
+      participant_id: participant(), attempt: store.get(KEY.done, 0) + 1, design: M.config.design, started: S.started,
+      device: S.device, headphones: S.headphones, trial: trialOut(T, S.trials.indexOf(T)) }).catch(() => { /* best effort */ });
   }
   async function flush() {         // anything the server didn't store stays queued; returns why, per session
     const keep = [], why = {};
